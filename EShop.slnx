@@ -1,4 +1,30 @@
 <Solution>
+  <Folder Name="/Services/" />
+  <Folder Name="/Services/Checkout/">
+    <Project Path="src/Services/Checkout/EShop.Checkout.Application/EShop.Checkout.Application.csproj" />
+    <Project Path="src/Services/Checkout/EShop.Checkout.Domain/EShop.Checkout.Domain.csproj" />
+    <Project Path="src/Services/Checkout/EShop.Checkout.Presentation/EShop.Checkout.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/Services/Inventory/">
+    <Project Path="src/Services/Inventory/EShop.Inventory.Application/EShop.Inventory.Application.csproj" />
+    <Project Path="src/Services/Inventory/EShop.Inventory.Domain/EShop.Inventory.Domain.csproj" />
+    <Project Path="src/Services/Inventory/EShop.Inventory.Presentation/EShop.Inventory.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/Services/Payments/">
+    <Project Path="src/Services/Payments/EShop.Payments.Application/EShop.Payments.Application.csproj" />
+    <Project Path="src/Services/Payments/EShop.Payments.Domain/EShop.Payments.Domain.csproj" />
+    <Project Path="src/Services/Payments/EShop.Payments.Presentation/EShop.Payments.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/Services/Shipping/">
+    <Project Path="src/Services/Shipping/EShop.Shipping.Application/EShop.Shipping.Application.csproj" />
+    <Project Path="src/Services/Shipping/EShop.Shipping.Domain/EShop.Shipping.Domain.csproj" />
+    <Project Path="src/Services/Shipping/EShop.Shipping.Presentation/EShop.Shipping.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/Tests/" />
+  <Folder Name="/Tests/Checkout/">
+    <Project Path="tests/Checkout/EShop.Checkout.Application.Tests/EShop.Checkout.Application.Tests.csproj" />
+    <Project Path="tests/Checkout/EShop.Checkout.Domain.Tests/EShop.Checkout.Domain.Tests.csproj" />
+  </Folder>
   <Project Path="EShop.Application.Tests/EShop.Application.Tests.csproj" />
   <Project Path="EShop.Application/EShop.Application.csproj" />
   <Project Path="EShopService/EShopService.csproj" />

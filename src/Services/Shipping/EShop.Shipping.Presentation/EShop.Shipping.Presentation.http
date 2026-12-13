@@ -1,0 +1,6 @@
+@EShop.Shipping.Presentation_HostAddress = http://localhost:5134
+
+GET {{EShop.Shipping.Presentation_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
