@@ -3,6 +3,7 @@
   <Folder Name="/Services/Checkout/">
     <Project Path="src/Services/Checkout/EShop.Checkout.Application/EShop.Checkout.Application.csproj" />
     <Project Path="src/Services/Checkout/EShop.Checkout.Domain/EShop.Checkout.Domain.csproj" />
+    <Project Path="src/Services/Checkout/EShop.Checkout.Infrastructure/EShop.Checkout.Infrastructure.csproj" />
     <Project Path="src/Services/Checkout/EShop.Checkout.Presentation/EShop.Checkout.Presentation.csproj" />
   </Folder>
   <Folder Name="/Services/Inventory/">

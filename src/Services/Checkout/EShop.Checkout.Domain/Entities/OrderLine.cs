@@ -2,10 +2,16 @@ using EShop.Checkout.Domain.ValueObjects;
 
 namespace EShop.Checkout.Domain.Entities;
 
-internal sealed class OrderLine
+public sealed class OrderLine
 {
-    public ProductId ProductId { get; }
+    public ProductId ProductId { get; private set; }
     public Quantity Quantity { get; private set; }
+
+    // Prywatny konstruktor na potrzeby EF Core
+    private OrderLine()
+    {
+        Quantity = null!;
+    }
 
     internal OrderLine(ProductId productId, Quantity quantity)
     {

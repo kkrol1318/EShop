@@ -1,6 +1,6 @@
-using EShop.Checkout.Application.Repositories;
 using EShop.Checkout.Application.Services;
-using EShop.Checkout.Presentation.Infrastructure;
+using EShop.Checkout.Infrastructure;
+using EShop.Checkout.Infrastructure.Persistence.Seeders;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,7 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 
-builder.Services.AddSingleton<IOrderRepository, InMemoryOrderRepository>();
+builder.Services.AddInfrastructure(builder.Configuration);
 
 builder.Services.AddScoped<IOrderService, OrderService>();
 
@@ -16,9 +16,16 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Inicjalizacja danych testowych wyłącznie w środowisku deweloperskim
 if (app.Environment.IsDevelopment())
 {
+    await using var scope = app.Services.CreateAsyncScope();
+
+    var seeder = scope.ServiceProvider
+        .GetRequiredService<ICheckoutDataSeeder>();
+
+    await seeder.SeedAsync();
+
     app.MapOpenApi();
 }
 

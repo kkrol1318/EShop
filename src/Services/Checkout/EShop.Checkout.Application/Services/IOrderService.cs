@@ -12,6 +12,10 @@ public interface IOrderService
         Guid orderId,
         CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<OrderDto>> GetOrdersByCustomerIdAsync(
+        Guid customerId,
+        CancellationToken cancellationToken = default);
+
     Task<OrderDto> AddItemAsync(
         Guid orderId,
         Guid productId,
@@ -24,5 +28,9 @@ public interface IOrderService
         string postalCode,
         string city,
         string country,
+        CancellationToken cancellationToken = default);
+
+    Task DeleteOrderAsync(
+        Guid orderId,
         CancellationToken cancellationToken = default);
 }

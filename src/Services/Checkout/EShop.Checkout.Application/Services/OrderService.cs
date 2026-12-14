@@ -85,6 +85,33 @@ public sealed class OrderService : IOrderService
         return order ?? throw new OrderNotFoundException(orderId);
     }
 
+    public async Task<IReadOnlyList<OrderDto>> GetOrdersByCustomerIdAsync(
+        Guid customerId,
+        CancellationToken cancellationToken = default)
+    {
+        var orders = await _orderRepository.GetByCustomerIdAsync(
+            new CustomerId(customerId),
+            cancellationToken);
+
+        return orders.Select(MapToDto).ToList();
+    }
+
+    public async Task DeleteOrderAsync(
+        Guid orderId,
+        CancellationToken cancellationToken = default)
+    {
+        var order = await _orderRepository.GetByIdAsync(
+            new OrderId(orderId),
+            cancellationToken);
+
+        if (order is null)
+            throw new OrderNotFoundException(orderId);
+
+        await _orderRepository.DeleteAsync(
+            order,
+            cancellationToken);
+    }
+
     private static OrderDto MapToDto(Order order)
     {
         var address = order.ShippingAddress;

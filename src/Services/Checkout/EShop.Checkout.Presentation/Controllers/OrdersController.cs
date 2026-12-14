@@ -124,6 +124,37 @@ public sealed class OrdersController : ControllerBase
         }
     }
 
+        [HttpGet("customer/{customerId:guid}")]
+    public async Task<IActionResult> GetOrdersByCustomerId(
+        Guid customerId,
+        CancellationToken cancellationToken)
+    {
+        var orders = await _orderService.GetOrdersByCustomerIdAsync(
+            customerId,
+            cancellationToken);
+
+        return Ok(orders);
+    }
+
+    [HttpDelete("{orderId:guid}")]
+    public async Task<IActionResult> DeleteOrder(
+        Guid orderId,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _orderService.DeleteOrderAsync(
+                orderId,
+                cancellationToken);
+
+            return NoContent();
+        }
+        catch (DomainException ex)
+        {
+            return MapDomainException(ex);
+        }
+    }
+
     private ActionResult MapDomainException(DomainException ex)
         => ex switch
         {

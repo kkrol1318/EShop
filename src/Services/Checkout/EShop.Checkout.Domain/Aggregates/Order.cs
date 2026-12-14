@@ -8,8 +8,8 @@ public sealed class Order
 {
     private readonly List<OrderLine> _items = new();
 
-    public OrderId Id { get; }
-    public CustomerId CustomerId { get; }
+    public OrderId Id { get; private set; }
+    public CustomerId CustomerId { get; private set; }
     public OrderStatus Status { get; private set; }
     public ShippingAddress? ShippingAddress { get; private set; }
 
@@ -19,6 +19,11 @@ public sealed class Order
             .ToList()
             .AsReadOnly();
 
+    // Prywatny konstruktor na potrzeby EF Core
+    private Order()
+    {
+    }
+    
     private Order(CustomerId customerId)
     {
         Id = new OrderId(Guid.NewGuid());

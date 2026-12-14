@@ -9,7 +9,15 @@ public interface IOrderRepository
         OrderId orderId,
         CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<Order>> GetByCustomerIdAsync(
+        CustomerId customerId,
+        CancellationToken cancellationToken = default);
+
     Task SaveAsync(
+        Order order,
+        CancellationToken cancellationToken = default);
+
+    Task DeleteAsync(
         Order order,
         CancellationToken cancellationToken = default);
 }
