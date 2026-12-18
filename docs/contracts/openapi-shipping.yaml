@@ -1,0 +1,302 @@
+openapi: 3.1.0
+
+info:
+  title: EShop Shipping Microservice API
+  version: 1.0.0
+  description: >-
+    Kontrakt HTTP mikroserwisu EShop.Shipping.Presentation
+    udostępniany kontekstowi Checkout zgodnie z relacją
+    Customer-Supplier z Mapy Kontekstów z Lab 3.
+
+servers:
+  - url: http://localhost:5134
+    description: Środowisko lokalne
+  - url: http://eshop-shipping-api:8080
+    description: Planowana sieć wewnętrzna Docker Compose
+
+tags:
+  - name: Shipping
+    description: Nadawanie przesyłek i monitorowanie dostawy
+
+paths:
+  /api/v1/shipments:
+    post:
+      tags: [Shipping]
+      operationId: createShipment
+      summary: Nadaje przesyłkę dla wskazanego zamówienia
+      description: >-
+        Rejestruje przesyłkę dla opłaconego zamówienia.
+        Ponowienie tego samego żądania z tym samym Idempotency-Key
+        nie tworzy kolejnej przesyłki.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateShipmentRequest'
+            examples:
+              shipment:
+                value:
+                  orderId: '7c9e6679-7425-40de-944b-e07fc1f90ae7'
+                  shippingAddress:
+                    street: 'Kwiatowa 10'
+                    postalCode: '30-001'
+                    city: 'Kraków'
+                    country: 'Polska'
+      responses:
+        '201':
+          description: Przesyłka została nadana
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShipmentStatusDto'
+              examples:
+                createdShipment:
+                  value:
+                    shipmentId: 'a1b2c3d4-e5f6-4789-abcd-ef1234567890'
+                    orderId: '7c9e6679-7425-40de-944b-e07fc1f90ae7'
+                    status: Created
+                    trackingNumber: 'ESHOP123456'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/DomainRuleViolation'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /api/v1/shipments/{shipmentId}:
+    get:
+      tags: [Shipping]
+      operationId: getShipmentStatus
+      summary: Pobiera aktualny status przesyłki
+      parameters:
+        - $ref: '#/components/parameters/ShipmentIdPath'
+      responses:
+        '200':
+          description: Aktualny status przesyłki
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShipmentStatusDto'
+              examples:
+                deliveredShipment:
+                  value:
+                    shipmentId: 'a1b2c3d4-e5f6-4789-abcd-ef1234567890'
+                    orderId: '7c9e6679-7425-40de-944b-e07fc1f90ae7'
+                    status: Delivered
+                    trackingNumber: 'ESHOP123456'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/DomainRuleViolation'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /api/v1/shipments/{shipmentId}/dispatches:
+    post:
+      tags: [Shipping]
+      operationId: dispatchShipment
+      summary: Zleca wydanie przesyłki kurierowi
+      description: >-
+        Zleca wydanie przesyłki kurierowi.
+        Status Shipped może zostać zwrócony dopiero po
+        potwierdzeniu wydania przesyłki.
+      parameters:
+        - $ref: '#/components/parameters/ShipmentIdPath'
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+      responses:
+        '200':
+          description: Wynik zlecenia wydania przesyłki
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShipmentStatusDto'
+              examples:
+                shippedShipment:
+                  value:
+                    shipmentId: 'a1b2c3d4-e5f6-4789-abcd-ef1234567890'
+                    orderId: '7c9e6679-7425-40de-944b-e07fc1f90ae7'
+                    status: Shipped
+                    trackingNumber: 'ESHOP123456'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/DomainRuleViolation'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+components:
+  parameters:
+    IdempotencyKeyHeader:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: >-
+        Unikalny identyfikator operacji generowany przez Checkout.
+        Ponowienie identycznego żądania nie wykonuje operacji ponownie.
+        Użycie tego samego klucza z innymi danymi powoduje konflikt 409.
+      schema:
+        type: string
+        format: uuid
+
+    ShipmentIdPath:
+      name: shipmentId
+      in: path
+      required: true
+      description: Unikalny identyfikator przesyłki (ShipmentId z Lab 2)
+      schema:
+        type: string
+        format: uuid
+
+  schemas:
+    CreateShipmentRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - orderId
+        - shippingAddress
+      properties:
+        orderId:
+          type: string
+          format: uuid
+          description: Identyfikator zamówienia (OrderId z Lab 2)
+        shippingAddress:
+          $ref: '#/components/schemas/ShippingAddress'
+
+    ShippingAddress:
+      type: object
+      additionalProperties: false
+      description: Value Object ShippingAddress z Lab 2
+      required:
+        - street
+        - postalCode
+        - city
+        - country
+      properties:
+        street:
+          type: string
+          minLength: 1
+          pattern: '\S'
+        postalCode:
+          type: string
+          minLength: 1
+          pattern: '\S'
+        city:
+          type: string
+          minLength: 1
+          pattern: '\S'
+        country:
+          type: string
+          minLength: 1
+          pattern: '\S'
+
+    ShipmentStatusDto:
+      type: object
+      required:
+        - shipmentId
+        - orderId
+        - status
+        - trackingNumber
+      properties:
+        shipmentId:
+          type: string
+          format: uuid
+        orderId:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/ShipmentStatus'
+        trackingNumber:
+          type: [string, 'null']
+          description: Numer przesyłki z ACL lub null, gdy nie został jeszcze nadany
+
+    ShipmentStatus:
+      type: string
+      description: Planowane stany przesyłki wynikające z procesu wysyłki
+      enum:
+        - Created
+        - Shipped
+        - Delivered
+
+    ProblemDetails:
+      type: object
+      required:
+        - type
+        - title
+        - status
+        - errorCode
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+          format: int32
+        detail:
+          type: string
+        instance:
+          type: string
+        errorCode:
+          type: string
+          description: Kod błędu w języku naszego systemu
+
+  responses:
+    BadRequest:
+      description: Nieprawidłowy format danych lub brak wymaganego nagłówka
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+
+    NotFound:
+      description: Nie znaleziono zasobu wymaganego do wykonania operacji
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+
+    Conflict:
+      description: Konflikt operacji lub ponowne użycie klucza idempotencji z innymi danymi
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+
+    DomainRuleViolation:
+      description: Naruszenie reguły biznesowej lub odrzucenie adresu przez kuriera
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          examples:
+            invalidShippingAddress:
+              value:
+                type: 'https://eshop.local/errors/invalid-shipping-address'
+                title: Nieprawidłowy adres dostawy
+                status: 422
+                detail: System kurierski odrzucił adres dostawy.
+                instance: /api/v1/shipments
+                errorCode: shipping.invalid_address
+
+    ServiceUnavailable:
+      description: System firmy kurierskiej jest tymczasowo niedostępny
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
